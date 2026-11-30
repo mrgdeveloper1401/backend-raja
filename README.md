@@ -46,5 +46,6 @@ uv init -p 3.14
 ### اجرای پروژه
 ```bash
  uv run manage.py runbolt
+ uv run manage.py sync_stations
  uv run celery -A core worker -l INFO
 ```
