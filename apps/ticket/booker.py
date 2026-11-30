@@ -202,12 +202,12 @@ class RajaBooker:
             print(f"خطای کلی در اجرای ربات:\n{error_trace}")
             await self._update_status(ReservationStatus.FAILED, error_message=str(e))
 
-    async def _check_local_storage(self):
-        access_token = await self.page.local_storage.get_item("Access_Token")
-        if not access_token:
-            print("اکسس توکن موجود نیست لاگین میکنیم")
-            await self._login()
-        print("اکسس توکن موجود هست", access_token)
+    # async def _check_local_storage(self):
+    #     access_token = await self.page.local_storage.get_item("Access_Token")
+    #     if not access_token:
+    #         print("اکسس توکن موجود نیست لاگین میکنیم")
+    #         await self._login()
+    #     print("اکسس توکن موجود هست", access_token)
 
     async def _login(self):
         url = "https://hostservice.raja.ir/token?ArCaptchaToken=undefined"
@@ -250,19 +250,19 @@ class RajaBooker:
                 print(f"پاسخ سرور: {response.text}")
                 return False
 
-    async def _create_q(self):
-        # create q
-        print(TICKET_TYPE[self.passenger_type])
-        print("ساخت پارامتر q با استفاده از raja-mcp ...")
-        res = await create_rj_search_trains(
-            origin={"Code": self.origin_code},
-            destination={"Code": self.destination_code},
-            d=self.travel_date,
-            passengers=len(self.passengers),
-            ticket_type=TICKET_TYPE[self.passenger_type],
-        )
-        print(f"res {res}")
-        return res
+    # async def _create_q(self):
+    #     # create q
+    #     print(TICKET_TYPE[self.passenger_type])
+    #     print("ساخت پارامتر q با استفاده از raja-mcp ...")
+    #     res = await create_rj_search_trains(
+    #         origin={"Code": self.origin_code},
+    #         destination={"Code": self.destination_code},
+    #         d=self.travel_date,
+    #         passengers=len(self.passengers),
+    #         ticket_type=TICKET_TYPE[self.passenger_type],
+    #     )
+    #     print(f"res {res}")
+    #     return res
 
     async def _set_local_storage(self):
         if not self.access_token:
