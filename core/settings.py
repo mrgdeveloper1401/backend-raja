@@ -247,7 +247,7 @@ CELERY_WORKER_PREFETCH_MULTIPLIER = config(
 )
 CELERY_RESULT_BACKEND = config(
     "CELERY_RESULT_BACKEND", cast=str, default="redis://localhost:6381/4"
-)  # نتیجه تسک در کجا ریخته شود
+)
 CELERY_BROKER_URL = config("CELERY_BROKER_URL", default="redis://localhost:6381/3")
 CELERY_TASK_ACKS_LATE = config("CELERY_ACKS_LATE", cast=bool, default=False)
 CELERY_TASK_QUEUES = (
