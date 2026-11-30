@@ -38,10 +38,13 @@ cd reserv-ticket-raja
 ```
 ---
 
-### اجرای پروژه
+### نصب پروژه
 ```bash
 uv init -p 3.14
  uv sync --index-url=https://package-mirror.liara.ir/repository/pypi/simple
+```
+### اجرای پروژه
+```bash
  uv run manage.py runbolt
  uv run celery -A worker -l INFO
 ```
