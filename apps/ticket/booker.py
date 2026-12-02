@@ -2,7 +2,7 @@ import asyncio
 import json
 import time
 from urllib import parse
-# from urllib.parse import urlparse, parse_qs
+from urllib.parse import urlparse, parse_qs
 
 import traceback
 import random
@@ -142,16 +142,16 @@ class RajaBooker:
         except Exception as e:
             print(f"خطا در آپدیت وضعیت: {e}")
 
-    # async def _capture_api_params(self, response):
-    #     if "TrainListEqWithCaptcha" in response.url:
-    #         try:
-    #             parsed_url = urlparse(response.url)
-    #             query_params = parse_qs(parsed_url.query)
-    #             if "q" in query_params:
-    #                 self.api_q_param = query_params["q"][0]
-    #                 print(f"✅ پارامتر q استخراج شد (طول: {len(self.api_q_param)})")
-    #         except Exception as e:
-    #             print(f"خطا در استخراج q: {e}")
+    async def _capture_api_params(self, response):
+        if "TrainListEqWithCaptcha" in response.url:
+            try:
+                parsed_url = urlparse(response.url)
+                query_params = parse_qs(parsed_url.query)
+                if "q" in query_params:
+                    self.api_q_param = query_params["q"][0]
+                    print(f"✅ پارامتر q استخراج شد (طول: {len(self.api_q_param)})")
+            except Exception as e:
+                print(f"خطا در استخراج q: {e}")
 
     async def start(self):
         try:
@@ -172,7 +172,7 @@ class RajaBooker:
                 await self.page.goto("https://www.raja.ir/", wait_until="load")
                 # await asyncio.sleep(2)
 
-                # self.page.on("response", self._capture_api_params)
+                self.page.on("response", self._capture_api_params)
 
                 check = (
                     self.access_token
@@ -250,19 +250,18 @@ class RajaBooker:
                 print(f"پاسخ سرور: {response.text}")
                 return False
 
-    # async def _create_q(self):
-    #     # create q
-    #     print(TICKET_TYPE[self.passenger_type])
-    #     print("ساخت پارامتر q با استفاده از raja-mcp ...")
-    #     res = await create_rj_search_trains(
-    #         origin={"Code": self.origin_code},
-    #         destination={"Code": self.destination_code},
-    #         d=self.travel_date,
-    #         passengers=len(self.passengers),
-    #         ticket_type=TICKET_TYPE[self.passenger_type],
-    #     )
-    #     print(f"res {res}")
-    #     return res
+    async def _create_q(self):
+        # create q
+        print("ساخت پارامتر q با استفاده از raja-mcp ...")
+        res = await create_rj_search_trains(
+            origin={"Code": self.origin_code},
+            destination={"Code": self.destination_code},
+            d=self.travel_date,
+            passengers=len(self.passengers),
+            ticket_type=TICKET_TYPE[self.passenger_type],
+        )
+        print(f"res {res}")
+        return res
 
     async def _set_local_storage(self):
         if not self.access_token:
@@ -403,21 +402,19 @@ class RajaBooker:
                     )
                     return
 
-                # if not self.api_q_param:
-                #     print("🔄 در حال دریافت q جدید از مرورگر...")
-                #     self.api_q_param = None
-                #     await self.page.reload(wait_until="domcontentloaded")
-                #     for _ in range(20):
-                #         if self.api_q_param:
-                #             break
-                #         await asyncio.sleep(0.1)
-                #     if not self.api_q_param:
-                #         print("⚠️ q استخراج نشد. تلاش مجدد...")
-                #         await asyncio.sleep(0.1)
-                #         continue
+                if not self.api_q_param:
+                    print("🔄 در حال دریافت q جدید از مرورگر...")
+                    self.api_q_param = None
+                    await self.page.reload(wait_until="networkidle")
+                    for _ in range(20):
+                        if self.api_q_param:
+                            break
+                    if not self.api_q_param:
+                        print("⚠️ q استخراج نشد. تلاش مجدد...")
+                        continue
 
-                # url = f"https://hostservice.raja.ir/Api/ServiceProvider/TrainListEqWithCaptcha?q={self.api_q_param}"
-                url = self.decrypt_url
+                url = f"https://hostservice.raja.ir/Api/ServiceProvider/TrainListEqWithCaptcha?q={self.api_q_param}"
+                # url = self.decrypt_url
                 try:
                     async with httpx.AsyncClient(timeout=15) as client:
                         response = await client.get(url, headers=headers)
